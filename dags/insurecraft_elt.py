@@ -58,20 +58,46 @@ DBT_ENV = {
 )
 def insurecraft_elt():
 
+    # TODO 1: tasks for extract_load_payments, extract_load_policyholders and lookup_load_postcodes,
+    #         following the pattern above.
+
     @task
     def extract_load_claims() -> int:
         # Import inside the task so the scheduler can parse this file quickly.
         from insurecraft_etl import elt_tasks
         return elt_tasks.extract_load_claims()
 
-    # TODO 1: tasks for extract_load_payments, extract_load_policyholders and lookup_load_postcodes,
-    #         following the pattern above.
+    @task
+    def extract_load_payements() -> int:
+        from insurecraft_elt import etl_tasks
+        return etl_tasks.extract_load_payments()
+
+    @task
+    def extract_load_policyholders() -> int:
+        from insurecraft_elt import etl_tasks
+        return etl_tasks.extract_load_policyholders()
+
+    @task
+    def lookup_load_postcodes() -> int:
+        from insurecraft_elt import etl_tasks
+        return etl_tasks.lookup_load_postcodes()    
+
 
     # TODO 2 (Wednesday afternoon onwards): a BashOperator called dbt_build with
     #         bash_command=f"cd {DBT_DIR} && {DBT_BIN} build --profiles-dir ."
     #         env=DBT_ENV, append_env=True   (keeps the passwords from .env and adds the dbt output folders)
 
+    dbt_build = BashOperator(
+        bash_command=f"cd {DBT_DIR} && {DBT_BIN} build --profiles-dir ."
+        env=DBT_ENV, 
+        append_env=True,
+    )
+
     # TODO 3 (Thursday): a reconcile task calling elt_tasks.reconcile()
+    @task
+    def reconcile_task() -> dict:
+        from insurecraft_elt import etl_tasks
+        return etl_tasks.reconcile()
 
     claims = extract_load_claims()
     # TODO 4: dependencies. Postcodes can only be looked up after policyholders are loaded.
