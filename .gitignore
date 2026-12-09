@@ -7,3 +7,4 @@ __pycache__/
 dbt/insurecraft/target/
 dbt/insurecraft/logs/
 dbt/insurecraft/dbt_packages/
+dbt/insurecraft/.user.yml

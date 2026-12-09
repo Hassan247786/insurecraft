@@ -10,4 +10,5 @@ insurecraft:
       password: "{{ env_var('INSURECRAFT_DB_PASSWORD') }}"
       dbname: "{{ env_var('INSURECRAFT_DB_NAME') }}"
       schema: "{{ env_var('TARGET_SCHEMA') }}"
+      role: "{{ env_var('INSURECRAFT_DB_ROLE', 'insurecraft_learner') }}"   # same shared role as the load tasks
       threads: 4
