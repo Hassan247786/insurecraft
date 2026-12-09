@@ -6,4 +6,4 @@ with one_row_per_claim_id AS (
         FROM {{ref('stg_claim_payments')}}   -- from the staged table in our database 
         WHERE claim_id IS NOT NULL
         GROUP BY claim_id)
-SELECT COUNT(*) FROM one_row_per_claim_id
+SELECT * FROM one_row_per_claim_id

@@ -5,5 +5,5 @@ select distinct
     amount::numeric(12, 2) as amount,
     payment_date::date     as payment_date,
     payment_type
-from {{ source('insurecraft_raw', 'raw_claim_payments') }}
+from {{source('insurecraft_raw', 'raw_claim_payments')}}
 where amount is not null
