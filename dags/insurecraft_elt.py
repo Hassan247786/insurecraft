@@ -68,45 +68,43 @@ def insurecraft_elt():
         return elt_tasks.extract_load_claims()
 
     @task
-    def extract_load_payements() -> int:
-        from insurecraft_elt import etl_tasks
-        return etl_tasks.extract_load_payments()
+    def extract_load_payments() -> int:
+        from insurecraft_etl import elt_tasks
+        return elt_tasks.extract_load_payments()
 
     @task
     def extract_load_policyholders() -> int:
-        from insurecraft_elt import etl_tasks
-        return etl_tasks.extract_load_policyholders()
+        from insurecraft_etl import elt_tasks
+        return elt_tasks.extract_load_policyholders()
 
     @task
     def lookup_load_postcodes() -> int:
-        from insurecraft_elt import etl_tasks
-        return etl_tasks.lookup_load_postcodes()    
-
+        from insurecraft_etl import elt_tasks
+        return elt_tasks.lookup_load_postcodes()
 
     # TODO 2 (Wednesday afternoon onwards): a BashOperator called dbt_build with
     #         bash_command=f"cd {DBT_DIR} && {DBT_BIN} build --profiles-dir ."
     #         env=DBT_ENV, append_env=True   (keeps the passwords from .env and adds the dbt output folders)
-
     dbt_build = BashOperator(
         bash_command=f"cd {DBT_DIR} && {DBT_BIN} build --profiles-dir .",
-        env=DBT_ENV, 
+        env=DBT_ENV,
         append_env=True,
     )
 
     # TODO 3 (Thursday): a reconcile task calling elt_tasks.reconcile()
     @task
     def reconcile_task() -> dict:
-        from insurecraft_elt import etl_tasks
-        return etl_tasks.reconcile()
-
+        from insurecraft_etl import elt_tasks
+        return elt_tasks.reconcile()
 
     # TODO 4: dependencies. Postcodes can only be looked up after policyholders are loaded.
     #         dbt_build waits for every load; reconcile runs after dbt_build.
     claims = extract_load_claims()
+    payments = extract_load_payments()
     policyholders = extract_load_policyholders()
     postcodes = lookup_load_postcodes()
 
-    claims >> policyholders >> postcodes >> dbt_build >> reconcile_task()
-
-
+    policyholders >> postcodes
+    [claims, payments, policyholders, postcodes] >> dbt_build
+    dbt_build >> reconcile_task()
 insurecraft_elt()
