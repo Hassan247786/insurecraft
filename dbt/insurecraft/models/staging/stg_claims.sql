@@ -1,9 +1,8 @@
 with source as (SELECT * FROM  {{source('insurecraft_raw', 'raw_claims')}}), 
-    remove_duplicates AS (SELECT DISTINCT * FROM source), 
     trimmed_whitespace AS (
         SELECT
         -- CASE is like if statements, the else nullifies anything left over (even though this is the SQL default even without it), e.g. unknown, ?, "" 
-            case lower(trim(peril))   
+            case lower({{ tidy('peril') }})
                 when 'escape of water' then 'Escape of water'
                 when 'storm' then 'Storm'
                 when 'flood'then 'Flood'
@@ -13,7 +12,7 @@ with source as (SELECT * FROM  {{source('insurecraft_raw', 'raw_claims')}}),
                 when 'subsidence' then 'Subsidence'
                 else null
             end as peril,
-            case lower(trim(status))
+            case lower({{ tidy('status') }})
                 when 'open' then 'Open'
                 when 'settled' then 'Settled'
                 when 'declined' then 'Declined'
@@ -28,7 +27,7 @@ with source as (SELECT * FROM  {{source('insurecraft_raw', 'raw_claims')}}),
             reported_date,
             closed_date,
             claim_type
-        FROM remove_duplicates),
+        FROM source),
     filter_to_correct_peril_status AS (
         SELECT 
             * FROM trimmed_whitespace 
@@ -47,4 +46,4 @@ with source as (SELECT * FROM  {{source('insurecraft_raw', 'raw_claims')}}),
             policy_id,  
             claim_type    -- we choose to drop the descriptions column
         FROM drop_rows_again)
-SELECT * FROM cleaned
+SELECT DISTINCT * FROM cleaned  -- remove all the duplicate records

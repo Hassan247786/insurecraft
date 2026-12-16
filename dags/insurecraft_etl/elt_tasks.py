@@ -98,19 +98,34 @@ def lookup_load_postcodes() -> int:
 
 
 RECONCILE_SQL = """
-WITH dbt AS (SELECT claim_id, policy_ref, peril, status, days_to_report, days_open,
-                    round(total_paid::numeric, 2) AS total_paid, payment_count FROM {new}.claims_summary),
-     py  AS (SELECT claim_id, policy_ref, peril, status, days_to_report, days_open,
-                    round(total_paid::numeric, 2) AS total_paid, payment_count FROM {old}.claims_summary)
+WITH dbt AS (
+    SELECT
+        claim_id, policy_ref, product, claim_type, peril,
+        region, local_authority, latitude, longitude,
+        loss_date, reported_date, days_to_report, status,
+        days_open, total_paid::numeric AS total_paid, payment_count
+    FROM {new}.claims_summary
+),
+py AS (
+    SELECT
+        claim_id, policy_ref, product, claim_type, peril,
+        region, local_authority, latitude, longitude,
+        loss_date, reported_date, days_to_report, status,
+        days_open, total_paid::numeric AS total_paid, payment_count
+    FROM {old}.claims_summary
+)
 SELECT
     (SELECT count(*) FROM dbt) AS dbt_rows,
-    (SELECT count(*) FROM py)  AS python_rows,
+    (SELECT count(*) FROM py) AS python_rows,
     (SELECT sum(total_paid) FROM dbt) AS dbt_total_paid,
-    (SELECT sum(total_paid) FROM py)  AS python_total_paid,
-    (SELECT count(*) FROM (SELECT * FROM dbt EXCEPT SELECT * FROM py) a) AS only_in_dbt,
-    (SELECT count(*) FROM (SELECT * FROM py EXCEPT SELECT * FROM dbt) b) AS only_in_python
+    (SELECT sum(total_paid) FROM py) AS python_total_paid,
+    (SELECT count(*) FROM (
+        TABLE dbt EXCEPT ALL TABLE py
+    ) a) AS only_in_dbt,
+    (SELECT count(*) FROM (
+        TABLE py EXCEPT ALL TABLE dbt
+    ) b) AS only_in_python
 """
-
 
 def reconcile() -> dict:
     """Same data, same rules, different architecture: the dbt output must match week 3's Python output."""
