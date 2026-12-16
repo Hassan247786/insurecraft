@@ -33,10 +33,9 @@ postcodes as (
 payments as (
     select
         claim_id,
-        sum(amount) as total_paid,
-        count(*) as payment_count
-    from {{ ref('stg_claim_payments') }}
-    group by claim_id
+        total_paid,
+        payment_count
+    from {{ ref('int_payments_to_one_row_per_claim') }}
 )
 
 select

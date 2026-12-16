@@ -10,8 +10,9 @@ models:
         description: Some claims point at policies missing from the export. dbt warns rather than fails.
         data_tests:
           - relationships:
-              to: ref('stg_policyholders')
-              field: policy_id
+              arguments:
+                to: ref('stg_policyholders')
+                field: policy_id
               config:
                 severity: warn
   - name: stg_claim_payments
