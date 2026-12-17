@@ -28,9 +28,9 @@ Our pipeline follows the structure below.
 
 On 16 December, we made the following improvements to the pipeline.
 
-* [1b1dc8b](https://github.com/Hassan247786/insurecraft/pull/4) Fixed the dbt task ID and introduced additional data quality tests.
-* [73ce957](https://github.com/Hassan247786/insurecraft/commit/73ce957) Improved staging transformations, reused the intermediate payments model and ensured duplicate policies were handled consistently.
-* [59f3979](https://github.com/Hassan247786/insurecraft/pull/5) Merged our updated ELT implementation, including reconciliation across all 16 columns.
+* Fixed the dbt task ID and introduced additional data quality tests.
+* Improved staging transformations, reused the intermediate payments model and ensured duplicate policies were handled consistently.
+* Merged our updated ELT implementation, including reconciliation across all 16 columns.
 
 ## How to Run the Project
 
